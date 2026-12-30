@@ -1,21 +1,53 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { ShieldOff } from 'lucide-react';
+import { ShieldOff, Loader2 } from 'lucide-react';
 import { AppProvider, useAppStore } from './store/useAppStore';
 import { AppShell } from './components/layout/AppShell';
-import { DashboardPage } from './modules/dashboard/DashboardPage';
-import { AssetsPage } from './modules/assets/AssetsPage';
-import { ProjectsPage } from './modules/projects/ProjectsPage';
-import { AmcPage } from './modules/amc/AmcPage';
-import { VisitsPage } from './modules/visits/VisitsPage';
-import { TicketsPage } from './modules/tickets/TicketsPage';
-import { BillingPage } from './modules/billing/BillingPage';
-import { CommunicationsPage } from './modules/communications/CommunicationsPage';
-import { ReportsPage } from './modules/reports/ReportsPage';
-import { AssistantPage } from './modules/assistant/AssistantPage';
-import { SettingsPage } from './modules/settings/SettingsPage';
 import { ModuleKey } from './types/domain';
 import { Card } from './components/ui';
+
+const DashboardPage = lazy(() =>
+  import('./modules/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const AssetsPage = lazy(() =>
+  import('./modules/assets/AssetsPage').then((m) => ({ default: m.AssetsPage }))
+);
+const ProjectsPage = lazy(() =>
+  import('./modules/projects/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+);
+const AmcPage = lazy(() =>
+  import('./modules/amc/AmcPage').then((m) => ({ default: m.AmcPage }))
+);
+const VisitsPage = lazy(() =>
+  import('./modules/visits/VisitsPage').then((m) => ({ default: m.VisitsPage }))
+);
+const TicketsPage = lazy(() =>
+  import('./modules/tickets/TicketsPage').then((m) => ({ default: m.TicketsPage }))
+);
+const BillingPage = lazy(() =>
+  import('./modules/billing/BillingPage').then((m) => ({ default: m.BillingPage }))
+);
+const CommunicationsPage = lazy(() =>
+  import('./modules/communications/CommunicationsPage').then((m) => ({
+    default: m.CommunicationsPage,
+  }))
+);
+const ReportsPage = lazy(() =>
+  import('./modules/reports/ReportsPage').then((m) => ({ default: m.ReportsPage }))
+);
+const AssistantPage = lazy(() =>
+  import('./modules/assistant/AssistantPage').then((m) => ({ default: m.AssistantPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./modules/settings/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+);
+
+const PageLoader: React.FC = () => (
+  <div className="flex items-center justify-center py-24 text-slate-500 dark:text-slate-400">
+    <Loader2 className="w-5 h-5 animate-spin mr-2 text-amber-500" />
+    <span className="text-sm font-medium">Loading workspace...</span>
+  </div>
+);
 
 const RouteGuard: React.FC<{ module: ModuleKey; children: React.ReactNode }> = ({
   module,
@@ -41,20 +73,22 @@ const RouteGuard: React.FC<{ module: ModuleKey; children: React.ReactNode }> = (
 
 const AppRoutes: React.FC = () => (
   <AppShell>
-    <Routes>
-      <Route path="/" element={<RouteGuard module="dashboard"><DashboardPage /></RouteGuard>} />
-      <Route path="/assets" element={<RouteGuard module="assets"><AssetsPage /></RouteGuard>} />
-      <Route path="/projects" element={<RouteGuard module="projects"><ProjectsPage /></RouteGuard>} />
-      <Route path="/amc" element={<RouteGuard module="amc"><AmcPage /></RouteGuard>} />
-      <Route path="/visits" element={<RouteGuard module="visits"><VisitsPage /></RouteGuard>} />
-      <Route path="/tickets" element={<RouteGuard module="tickets"><TicketsPage /></RouteGuard>} />
-      <Route path="/billing" element={<RouteGuard module="billing"><BillingPage /></RouteGuard>} />
-      <Route path="/communications" element={<RouteGuard module="communications"><CommunicationsPage /></RouteGuard>} />
-      <Route path="/reports" element={<RouteGuard module="reports"><ReportsPage /></RouteGuard>} />
-      <Route path="/assistant" element={<RouteGuard module="assistant"><AssistantPage /></RouteGuard>} />
-      <Route path="/settings" element={<RouteGuard module="settings"><SettingsPage /></RouteGuard>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route path="/" element={<RouteGuard module="dashboard"><DashboardPage /></RouteGuard>} />
+        <Route path="/assets" element={<RouteGuard module="assets"><AssetsPage /></RouteGuard>} />
+        <Route path="/projects" element={<RouteGuard module="projects"><ProjectsPage /></RouteGuard>} />
+        <Route path="/amc" element={<RouteGuard module="amc"><AmcPage /></RouteGuard>} />
+        <Route path="/visits" element={<RouteGuard module="visits"><VisitsPage /></RouteGuard>} />
+        <Route path="/tickets" element={<RouteGuard module="tickets"><TicketsPage /></RouteGuard>} />
+        <Route path="/billing" element={<RouteGuard module="billing"><BillingPage /></RouteGuard>} />
+        <Route path="/communications" element={<RouteGuard module="communications"><CommunicationsPage /></RouteGuard>} />
+        <Route path="/reports" element={<RouteGuard module="reports"><ReportsPage /></RouteGuard>} />
+        <Route path="/assistant" element={<RouteGuard module="assistant"><AssistantPage /></RouteGuard>} />
+        <Route path="/settings" element={<RouteGuard module="settings"><SettingsPage /></RouteGuard>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   </AppShell>
 );
 
